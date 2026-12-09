@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -20,6 +21,14 @@ Route::prefix('auth')->group(function () {
 // Protected API Routes
 Route::middleware('auth:api')->group(function () {
     
+    // Patients Management
+    Route::get('/patients', [PatientController::class, 'index'])
+        ->middleware('permission:patients.create');
+    Route::post('/patients', [PatientController::class, 'store'])
+        ->middleware('permission:patients.create');
+    Route::patch('/patients/{user}/unrestrict', [PatientController::class, 'unrestrict'])
+        ->middleware('permission:patients.unrestrict');
+
     // Doctors & Schedules
     Route::get('/doctors', [DoctorController::class, 'index'])
         ->middleware('permission:doctors.view');
