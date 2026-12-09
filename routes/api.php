@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\AuthController;
@@ -21,6 +22,31 @@ Route::prefix('auth')->group(function () {
 // Protected API Routes
 Route::middleware('auth:api')->group(function () {
     
+    // Appointments & Available Slots
+    Route::get('/doctors/{doctor}/available-slots', [AppointmentController::class, 'availableSlots'])
+        ->middleware('permission:appointments.view-slots');
+
+    Route::get('/my-appointments', [AppointmentController::class, 'myAppointments'])
+        ->middleware('permission:appointments.view-own');
+
+    Route::get('/appointments', [AppointmentController::class, 'index'])
+        ->middleware('permission:appointments.view-all');
+    Route::post('/appointments', [AppointmentController::class, 'store'])
+        ->middleware('permission:appointments.create');
+    Route::get('/appointments/{appointment}', [AppointmentController::class, 'show'])
+        ->middleware('permission:appointments.view-own|appointments.view-all');
+
+    Route::patch('/appointments/{appointment}/confirm', [AppointmentController::class, 'confirm'])
+        ->middleware('permission:appointments.confirm');
+    Route::patch('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])
+        ->middleware('permission:appointments.cancel');
+    Route::patch('/appointments/{appointment}/arrive', [AppointmentController::class, 'arrive'])
+        ->middleware('permission:appointments.update-status');
+    Route::patch('/appointments/{appointment}/no-show', [AppointmentController::class, 'noShow'])
+        ->middleware('permission:appointments.update-status');
+    Route::patch('/appointments/{appointment}/complete', [AppointmentController::class, 'complete'])
+        ->middleware('permission:appointments.complete');
+
     // Patients Management
     Route::get('/patients', [PatientController::class, 'index'])
         ->middleware('permission:patients.create');
