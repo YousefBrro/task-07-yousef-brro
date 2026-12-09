@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\PatientController;
+use App\Http\Controllers\Api\MedicalRecordController;
 use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -22,6 +23,16 @@ Route::prefix('auth')->group(function () {
 // Protected API Routes
 Route::middleware('auth:api')->group(function () {
     
+    // Medical Records
+    Route::get('/medical-records', [MedicalRecordController::class, 'index'])
+        ->middleware('permission:medical-records.view');
+    Route::get('/medical-records/{medicalRecord}', [MedicalRecordController::class, 'show'])
+        ->middleware('permission:medical-records.view');
+    Route::post('/appointments/{appointment}/medical-record', [MedicalRecordController::class, 'store'])
+        ->middleware('permission:medical-records.manage');
+    Route::put('/medical-records/{medicalRecord}', [MedicalRecordController::class, 'update'])
+        ->middleware('permission:medical-records.manage');
+
     // Appointments & Available Slots
     Route::get('/doctors/{doctor}/available-slots', [AppointmentController::class, 'availableSlots'])
         ->middleware('permission:appointments.view-slots');
