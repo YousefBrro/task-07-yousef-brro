@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\RolePermissionController;
+use App\Http\Controllers\Api\SpecialtyController;
 use Illuminate\Support\Facades\Route;
 
 // Authentication Routes
@@ -17,6 +19,34 @@ Route::prefix('auth')->group(function () {
 
 // Protected API Routes
 Route::middleware('auth:api')->group(function () {
+    
+    // Doctors & Schedules
+    Route::get('/doctors', [DoctorController::class, 'index'])
+        ->middleware('permission:doctors.view');
+    Route::get('/doctors/{doctor}', [DoctorController::class, 'show'])
+        ->middleware('permission:doctors.view');
+    Route::post('/doctors', [DoctorController::class, 'store'])
+        ->middleware('permission:doctors.manage');
+    Route::put('/doctors/{doctor}', [DoctorController::class, 'update'])
+        ->middleware('permission:doctors.manage');
+    Route::delete('/doctors/{doctor}', [DoctorController::class, 'destroy'])
+        ->middleware('permission:doctors.manage');
+    Route::post('/doctors/{doctor}/specialties', [DoctorController::class, 'syncSpecialties'])
+        ->middleware('permission:doctors.manage');
+    Route::put('/doctors/{doctor}/schedule', [DoctorController::class, 'updateSchedule'])
+        ->middleware('permission:schedules.manage');
+
+    // Specialties
+    Route::get('/specialties', [SpecialtyController::class, 'index'])
+        ->middleware('permission:doctors.view');
+    Route::get('/specialties/{specialty}', [SpecialtyController::class, 'show'])
+        ->middleware('permission:doctors.view');
+    Route::post('/specialties', [SpecialtyController::class, 'store'])
+        ->middleware('permission:specialties.manage');
+    Route::put('/specialties/{specialty}', [SpecialtyController::class, 'update'])
+        ->middleware('permission:specialties.manage');
+    Route::delete('/specialties/{specialty}', [SpecialtyController::class, 'destroy'])
+        ->middleware('permission:specialties.manage');
 
     // Roles & Permissions Management
     Route::get('/roles', [RolePermissionController::class, 'indexRoles'])
