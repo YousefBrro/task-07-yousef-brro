@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Specialty extends Model
+{
+    protected $fillable = [
+        'name',
+        'description',
+    ];
+
+    public function doctors()
+    {
+        return $this->belongsToMany(Doctor::class, 'doctor_specialty');
+    }
+
+    public function appointments()
+    {
+        return $this->hasMany(Appointment::class);
+    }
+}
